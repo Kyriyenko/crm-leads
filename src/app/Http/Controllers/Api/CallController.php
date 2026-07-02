@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Enums\CallResult;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreCallRequest;
+use App\Http\Resources\CallResource;
 use App\Models\Lead;
 use App\Services\LeadCallService;
 use Illuminate\Http\JsonResponse;
@@ -22,13 +23,8 @@ class CallController extends Controller
             $data['manager_id'],
         );
 
-        return response()->json([
-            'id' => $call->id,
-            'lead_id' => $call->lead_id,
-            'duration' => $call->duration,
-            'result' => $call->result->value,
-            'created_at' => $call->created_at,
-            'lead_status' => $lead->status->value,
-        ], 201);
+        $call->setRelation('lead', $lead);
+
+        return CallResource::make($call)->response()->setStatusCode(201);
     }
 }

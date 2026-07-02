@@ -22,7 +22,7 @@ class CallApiTest extends TestCase
             'manager_id' => $manager->id,
         ]);
 
-        $response->assertCreated()->assertJsonPath('lead_status', 'in_progress');
+        $response->assertCreated()->assertJsonPath('data.lead_status', 'in_progress');
 
         $lead->refresh();
         $this->assertEquals('in_progress', $lead->status->value);
@@ -58,7 +58,7 @@ class CallApiTest extends TestCase
             'manager_id' => $manager->id,
         ]);
 
-        $response->assertCreated()->assertJsonPath('lead_status', 'won');
+        $response->assertCreated()->assertJsonPath('data.lead_status', 'won');
 
         $lead->refresh();
         $this->assertEquals('won', $lead->status->value);
@@ -75,7 +75,7 @@ class CallApiTest extends TestCase
         $this->postJson("/api/leads/{$lead->id}/calls", $payload);
         $response = $this->postJson("/api/leads/{$lead->id}/calls", $payload);
 
-        $response->assertCreated()->assertJsonPath('lead_status', 'lost');
+        $response->assertCreated()->assertJsonPath('data.lead_status', 'lost');
 
         $lead->refresh();
         $this->assertEquals('lost', $lead->status->value);
@@ -91,7 +91,7 @@ class CallApiTest extends TestCase
         $this->postJson("/api/leads/{$lead->id}/calls", ['duration' => 10, 'result' => 'callback_later', 'manager_id' => $manager->id]);
         $response = $this->postJson("/api/leads/{$lead->id}/calls", ['duration' => 10, 'result' => 'no_answer', 'manager_id' => $manager->id]);
 
-        $response->assertCreated()->assertJsonPath('lead_status', 'in_progress');
+        $response->assertCreated()->assertJsonPath('data.lead_status', 'in_progress');
     }
 
     public function test_it_requires_valid_result_and_existing_manager(): void
